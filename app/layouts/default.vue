@@ -143,6 +143,7 @@ const menuItems = computed(() => {
     { path: '/ledgers', label: '장부관리', icon: 'i-heroicons-book-open', requiresAuth: true },
     { path: '/reports', label: '재무보고서', icon: 'i-heroicons-document-chart-bar', requiresAuth: true },
     { path: '/settings', label: '환경설정', icon: 'i-heroicons-cog-8-tooth', requiresAuth: false },
+    { path: '/guide', label: '사용 가이드', icon: 'i-heroicons-question-mark-circle', requiresAuth: false },
   ]
 
   // authStore.canEdit (Manager 이상) 권한이 없으면 requiresAuth가 true인 메뉴 숨김
