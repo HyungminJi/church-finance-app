@@ -98,6 +98,7 @@ export default defineEventHandler(async (event) => {
           'd.created_at'
         ])
         .orderBy('m.name', 'asc')
+        .orderBy('d.id', 'asc')
         .limit(limit)
         .offset(offset)
         .execute()
@@ -175,6 +176,7 @@ export default defineEventHandler(async (event) => {
         .orderBy(sql`CAST(NULLIF(regexp_replace(cg.name, '[^0-9]', '', 'g'), '') AS INTEGER) ASC NULLS LAST`)
         // 3차: 이진 유니코드 순서(C)로 가나다 정렬 강제
         .orderBy(sql`TRIM(cg.name) COLLATE "C"`, 'asc')
+        .orderBy('d.id', 'asc')
         .limit(limit)
         .offset(offset)
         .execute()
@@ -235,6 +237,7 @@ export default defineEventHandler(async (event) => {
         .orderBy(sql`TRIM(o.name) COLLATE "C"`, 'asc')
         // 3차: 자연어 정렬 (숫자 포함 명칭 대응)
         .orderBy(sql`CAST(NULLIF(regexp_replace(o.name, '[^0-9]', '', 'g'), '') AS INTEGER) ASC NULLS LAST`)
+        .orderBy('d.id', 'asc')
         .limit(limit)
         .offset(offset)
         .execute()

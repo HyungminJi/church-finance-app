@@ -69,6 +69,7 @@ export default defineEventHandler(async (event) => {
       ])
       .orderBy('t.transaction_date', 'desc')
       .orderBy('t.created_at', 'desc')
+      .orderBy('t.id', 'desc')
       .limit(limit)
       .offset(offset)
       .execute()
