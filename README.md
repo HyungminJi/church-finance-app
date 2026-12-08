@@ -82,10 +82,12 @@
 # 의존성 설치
 pnpm install
 
-# .env 파일 설정
+# .env 파일 설정 (.env.example 참고)
 DATABASE_URL="postgresql://user:password@localhost:5432/church_finance"
 NUXT_SESSION_PASSWORD="your-32-characters-minimum-secure-key"
-NUXT_PUBLIC_ROAD_ADDRESS_KEY="your-road-address-api-key"
+NUXT_SESSION_COOKIE_SECURE=true
+NUXT_SESSION_COOKIE_SAME_SITE=lax
+ROAD_ADDRESS_API_KEY="your-road-address-api-key"
 ```
 
 ### 2. 개발 및 빌드

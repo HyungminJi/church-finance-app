@@ -24,6 +24,7 @@ export default defineNuxtConfig({
     }
   },
   runtimeConfig: {
+    roadAddressApiKey: process.env.ROAD_ADDRESS_API_KEY || 'devU01TX0FVVEgyMDI2MDYwMzAwMTA0NzExODk4OTg=',
     session: {
       password: process.env.NUXT_SESSION_PASSWORD || '',
       cookie: {

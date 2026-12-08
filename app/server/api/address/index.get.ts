@@ -1,6 +1,7 @@
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
-  const confmKey = 'devU01TX0FVVEgyMDI2MDYwMzAwMTA0NzExODk4OTg='
+  const config = useRuntimeConfig(event)
+  const confmKey = process.env.ROAD_ADDRESS_API_KEY || config.roadAddressApiKey
   const currentPage = query.currentPage || 1
   const countPerPage = query.countPerPage || 10
   const keyword = query.keyword
