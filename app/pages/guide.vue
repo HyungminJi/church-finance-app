@@ -12,8 +12,8 @@
           <h2 class="font-black text-slate-900 dark:text-white tracking-tight" :class="isLargeText ? 'text-3xl' : 'text-2xl'">
             처음이셔도 걱정 마세요! 순서대로 따라 하시면 됩니다.
           </h2>
-          <p class="text-slate-600 dark:text-slate-300" :class="isLargeText ? 'text-lg' : 'text-sm'">
-            실제 화면 캡처 위의 <span class="font-bold text-red-600 dark:text-red-400">빨간 번호(①, ②, ③)</span> 순서대로 클릭하시면 쉽게 처리하실 수 있습니다. (이미지를 누르면 크게 확대됩니다)
+          <p class="text-slate-600 dark:text-slate-300 break-keep" :class="isLargeText ? 'text-lg' : 'text-sm'">
+            실제 화면 캡처 위의 <span class="font-bold text-red-600 dark:text-red-400">빨간 번호(①, ②, ③)</span> 순서대로 클릭하시면 쉽게 처리하실 수 있습니다.<br class="hidden sm:inline" /> (이미지를 누르면 크게 확대됩니다)
           </p>
         </div>
 
@@ -23,7 +23,7 @@
             color="neutral"
             variant="outline"
             :label="isLargeText ? '보통 글씨로 보기' : '글자 크게 보기'"
-            class="cursor-pointer font-bold"
+            class="cursor-pointer font-bold w-[152px] justify-center"
             @click="toggleLargeText"
           />
           <UButton
@@ -32,7 +32,7 @@
             color="neutral"
             variant="outline"
             :label="showPrintPreview ? '미리보기 닫기' : 'A4 요약본 미리보기'"
-            class="cursor-pointer font-bold"
+            class="cursor-pointer font-bold w-[166px] justify-center"
             @click="togglePrintPreview"
           />
           <UButton
@@ -801,7 +801,193 @@ const togglePrintPreview = () => {
 }
 
 const handlePrintQuickGuide = () => {
-  window.print()
+  const sourceEl = document.getElementById('printable-quick-guide')
+  if (!sourceEl) {
+    window.print()
+    return
+  }
+
+  // 다른 페이지(결산보고서/영수증 등)의 전역 @page { size: A4 portrait } 간섭을 차단하기 위해
+  // 완전히 독립된 숨김 iframe에서 요약본만 인쇄합니다.
+  const iframe = document.createElement('iframe')
+  iframe.style.position = 'fixed'
+  iframe.style.right = '0'
+  iframe.style.bottom = '0'
+  iframe.style.width = '0'
+  iframe.style.height = '0'
+  iframe.style.border = '0'
+  document.body.appendChild(iframe)
+
+  const doc = iframe.contentDocument || iframe.contentWindow?.document
+  if (!doc) {
+    document.body.removeChild(iframe)
+    window.print()
+    return
+  }
+
+  const churchTitle = `${churchInfo.value?.name || '우리 교회'} 주일 재정 업무 A4 퀵 가이드`
+
+  doc.open()
+  doc.write(`<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>${churchTitle}</title>
+  <style>
+    @page {
+      size: auto;
+      margin: 12mm;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      color: #111827;
+      background: #ffffff;
+      line-height: 1.5;
+    }
+    .qg-header {
+      border-bottom: 2px solid #111827;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .qg-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4b5563;
+    }
+    .qg-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #000000;
+      margin-top: 2px;
+    }
+    .qg-meta {
+      text-align: right;
+      font-size: 11px;
+      font-weight: 700;
+      color: #374151;
+    }
+    .qg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .qg-card {
+      border: 1px solid #9ca3af;
+      border-radius: 6px;
+      padding: 14px;
+      break-inside: avoid;
+    }
+    .qg-card h2 {
+      font-size: 14px;
+      font-weight: 900;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .qg-card ol, .qg-card ul {
+      padding-left: 18px;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .qg-card li {
+      margin-bottom: 6px;
+    }
+    .qg-footer {
+      border-top: 1px solid #d1d5db;
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #4b5563;
+    }
+  </style>
+</head>
+<body>
+  <div class="qg-header">
+    <div>
+      <p class="qg-sub">Ledgerrection 교회 재정관리 시스템</p>
+      <h1 class="qg-title">${churchTitle}</h1>
+    </div>
+    <div class="qg-meta">
+      <p>${currentFiscalYear.value}년도 회계 기준</p>
+      <p>재정부실 비치용 요약본</p>
+    </div>
+  </div>
+
+  <div class="qg-grid">
+    <div class="qg-card">
+      <h2>1. 최초 1회 초기 세팅 (관리자)</h2>
+      <ol>
+        <li><strong>교회 정보·직인 등록</strong>: [환경설정 &gt; 교회 정보]에서 주소, 로고, 직인(도장) 이미지 저장</li>
+        <li><strong>통장 등록</strong>: [기초코드 &gt; 자금/통장관리]에서 사용 중인 교회 계좌/현금 등록</li>
+        <li><strong>계정과목 확인</strong>: [기초코드 &gt; 계정과목등록]에서 수입/지출 계정 항목 확인</li>
+        <li><strong>성도 및 권한 등록</strong>: [기초코드 &gt; 헌금자 통합관리]에서 교인 등록 및 재정 실무자 로그인 권한 부여</li>
+      </ol>
+    </div>
+
+    <div class="qg-card">
+      <h2>2. 매주 주일 반복 업무 (재정 실무자)</h2>
+      <ol>
+        <li><strong>헌금 입력</strong>: [전표입력] 개별 등록 또는 [전표입력 &gt; 헌금 엑셀 대량 업로드]로 일괄 등록</li>
+        <li><strong>지출 입력</strong>: [전표입력 &gt; 새 전표 작성]에서 지출 계정과 활성 통장 선택 후 저장</li>
+        <li><strong>전표 목록 점검</strong>: [전표입력 &gt; 전표 목록]에서 금주 입력 건의 날짜·금액·적요 확인</li>
+        <li><strong>장부 잔액 대조</strong>: [장부관리 &gt; 원장]에서 통장별 잔액과 실물 통장 잔액 일치 확인</li>
+      </ol>
+    </div>
+
+    <div class="qg-card">
+      <h2>3. 월말 보고서 &amp; 연말 마감</h2>
+      <ol>
+        <li><strong>결산/시산표 인쇄</strong>: [재무보고서]에서 결산보고서·합계잔액시산표 조회 후 A4 인쇄</li>
+        <li><strong>기부금 영수증</strong>: [장부관리 &gt; 기부금영수증]에서 성도 검색 후 교회 직인 포함 인쇄</li>
+        <li><strong>연말 장부 마감</strong>: [환경설정 &gt; 장부 마감] 실행 시 이전 전표 잠금 및 차기년도 1/1 전년이월금(90-04) 자동 생성</li>
+        <li><strong>정기 엑셀 백업</strong>: [환경설정 &gt; 데이터 백업]에서 전체 전표·성도 명단 엑셀 보관</li>
+      </ol>
+    </div>
+
+    <div class="qg-card">
+      <h2>4. 자주 겪는 문제 해결 (비상 체크)</h2>
+      <ul>
+        <li><strong>전표 수정/삭제가 안 될 때</strong>: 입력 날짜가 [환경설정 &gt; 장부 마감] 기준일 이전인지 확인</li>
+        <li><strong>엑셀 업로드 시 헌금자가 안 맞을 때</strong>: [기초코드 &gt; 헌금자 통합관리]의 등록 이름과 엑셀 이름 일치 여부 확인</li>
+        <li><strong>영수증에 직인이 안 찍힐 때</strong>: [환경설정 &gt; 교회 정보]에 직인(도장) 이미지가 등록되어 있는지 확인</li>
+        <li><strong>비밀번호를 잊어버렸을 때</strong>: 교회 최고관리자(Admin)에게 비밀번호 초기화 요청</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="qg-footer">
+    <span>※ 상세 안내 및 화면 바로가기는 로그인 후 좌측 메뉴 [사용 가이드]에서 언제든 확인하실 수 있습니다.</span>
+    <span>출력일: ${todayText.value}</span>
+  </div>
+</body>
+</html>`)
+  doc.close()
+
+  const cleanup = () => {
+    if (iframe.parentNode) {
+      iframe.parentNode.removeChild(iframe)
+    }
+  }
+
+  setTimeout(() => {
+    iframe.contentWindow?.focus()
+    iframe.contentWindow?.print()
+    setTimeout(cleanup, 1500)
+  }, 150)
 }
 
 const goTo = (path: string) => {
@@ -811,9 +997,9 @@ const goTo = (path: string) => {
 
 <style scoped>
 @media print {
+  /* 방향(portrait/landscape)을 강제 고정하지 않아 브라우저 인쇄창에서 사용자가 가로/세로 모드를 직접 선택할 수 있도록 함 */
   @page {
-    size: A4 portrait;
-    margin: 14mm;
+    margin: 12mm;
   }
 
   #printable-quick-guide {
